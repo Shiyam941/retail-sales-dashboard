@@ -1,0 +1,44 @@
+Gross Sales =
+SUMX(
+    FILTER(
+        Sales,
+        Sales[Quantity] > 0
+            && Sales[UnitPrice] > 0
+            && LEFT(Sales[InvoiceNo], 1) <> "C"
+    ),
+    Sales[Quantity] * Sales[UnitPrice]
+)
+
+Returns =
+SUMX(
+    FILTER(
+        Sales,
+        Sales[UnitPrice] > 0
+            && (Sales[Quantity] < 0 || LEFT(Sales[InvoiceNo], 1) = "C")
+    ),
+    ABS(Sales[Quantity] * Sales[UnitPrice])
+)
+
+Net Sales = [Gross Sales] - [Returns]
+
+Order Count =
+CALCULATE(
+    DISTINCTCOUNT(Sales[InvoiceNo]),
+    FILTER(
+        Sales,
+        Sales[Quantity] > 0
+            && Sales[UnitPrice] > 0
+            && LEFT(Sales[InvoiceNo], 1) <> "C"
+    )
+)
+
+Customer Count =
+CALCULATE(
+    DISTINCTCOUNT(Sales[CustomerID]),
+    FILTER(
+        Sales,
+        Sales[Quantity] > 0
+            && Sales[UnitPrice] > 0
+            && LEFT(Sales[InvoiceNo], 1) <> "C"
+    )
+)
